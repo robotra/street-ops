@@ -1,4 +1,4 @@
--- Smoke test for productization/schema.sql: lifecycle checks, tenant isolation, resolution
+-- Smoke test for db/schema.sql: lifecycle checks, tenant isolation, resolution
 -- functions, street_ops access, partitions and retention.
 -- Run by run.sh against a database where the schema was just loaded, as the role that loaded it.
 -- 02 and 03 run after this file on the same database and reuse the rows it creates.

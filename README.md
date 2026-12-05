@@ -1,10 +1,10 @@
 # Street Ops productization plan
 
-> This project grew out of the [OPS_Speed](https://github.com/robotra/OPS_Speed) prototype (firmware, API, Node-RED dashboard) and moved to its own repository on 2026-12-05, with its history. The prototype stays in OPS_Speed; this repository holds the product plan, the PostgreSQL schema sketch and its tests (`tests/`, run in CI by `.github/workflows/schema.yaml`).
+> This project grew out of the [OPS_Speed](https://github.com/robotra/OPS_Speed) prototype (firmware, API, Node-RED dashboard) and moved to its own repository on 2026-12-05, with its history. The prototype stays in OPS_Speed; this repository holds the product plan, the PostgreSQL schema sketch and its tests (`db/`, run in CI by `.github/workflows/schema.yaml`).
 
 A plan for turning the OPS_Speed prototype into **Street Ops** (working name; home: `street-ops.com`): a solar-powered radar unit with built-in cellular. A customer mounts it on a pole, scans a QR code, and sees speed-survey data in a web app.
 
-Facts were checked on **2026-12-04**. Labels used in all files:
+Facts were checked on **2026-12-04**. Labels used in all the documents:
 
 - **[S]**: sourced, with a link.
 - **[E]**: my estimate, with the working shown.
@@ -16,12 +16,12 @@ The prototype works end to end: an OPS243-C radar feeds a Particle Boron, which 
 
 Main recommendations:
 
-1. **Production module: Particle M404 M-SoM on your own carrier board** (Solar 2S charger, fuel gauge, radar load switch, M.2 SoM socket). Size the 3.3 V rail for the M-SoM (500 mA) and the B404X B-SoM also fits, as a fallback. The single-unit Boron SKU is discontinued; it now ships only as a kit or a tray of 50 ([Particle community, 2026-01-20](https://community.particle.io/t/is-the-brn404x-not-available/70926)) [S]. The M404 adds GNSS (own location, theft detection) and is Particle's current platform. See [compliance-and-manufacturing.md](compliance-and-manufacturing.md#cellular-module-choice).
+1. **Production module: Particle M404 M-SoM on your own carrier board** (Solar 2S charger, fuel gauge, radar load switch, M.2 SoM socket). Size the 3.3 V rail for the M-SoM (500 mA) and the B404X B-SoM also fits, as a fallback. The single-unit Boron SKU is discontinued; it now ships only as a kit or a tray of 50 ([Particle community, 2026-01-20](https://community.particle.io/t/is-the-brn404x-not-available/70926)) [S]. The M404 adds GNSS (own location, theft detection) and is Particle's current platform. See [compliance-and-manufacturing.md](docs/compliance-and-manufacturing.md#cellular-module-choice).
 2. **Cloud: keep the FastAPI code, move it to PostgreSQL, host on AWS.** Events arrive through Particle's native **SQS integration** (a durable queue); sign-in through **Amazon Cognito**; organizations and sites in your own database. About $50 a month at 100 devices and $60–110 at 1,000 [E]. Lambda + DynamoDB would host for less, but the rewrite costs more than the difference.
 3. **Ownership lives in your database, not Particle's.** Particle recommends unclaimed product devices and generally not using its "customers" feature ([device claiming](https://docs.particle.io/getting-started/cloud/device-claiming/)) [S].
 4. **The QR code is a plain URL, `https://street-ops.com/s/<claim-id>`, with nothing secret in it.** Any phone camera opens the setup page, no app needed. Ownership needs a physical presence check (a magnet tap on the unit) and an unowned unit, so a photographed label is useless.
 5. **Publish every 15 minutes, not 5.** That's 2,880 data operations per device per month instead of 8,600. Particle's Basic plan includes 7,200 per device (720K per 100-device block, [pricing](https://www.particle.io/pricing/)) [S], so today's firmware doesn't fit and 15 minutes fits easily. It is also the standard traffic-count interval.
-6. **Fix the power budget first.** A 1.5 W radar doesn't get through a northern December on a 50 Wh battery and a 12 W charger ([costs-and-pricing.md](costs-and-pricing.md#energy-budget)). The biggest lever is the radar's Hibernate (duty-cycle) mode, which the datasheet puts at 100–300 mW average. Validate that it doesn't miss vehicles.
+6. **Fix the power budget first.** A 1.5 W radar doesn't get through a northern December on a 50 Wh battery and a 12 W charger ([costs-and-pricing.md](docs/costs-and-pricing.md#energy-budget)). The biggest lever is the radar's Hibernate (duty-cycle) mode, which the datasheet puts at 100–300 mW average. Validate that it doesn't miss vehicles.
 7. **Consider the OPS243-A (Doppler only).** The firmware ignores range anyway, the -A is cheaper, and datasheet rev M still lists the -C's FCC/IC modular approval as "pending".
 8. **Pricing:** about $1,295–1,495 per unit including the first year, then $240 a year, against a hardware cost of about $540 [E]. One incumbent listed at $3,450 plus $685 for its solar kit ([WA DES contract sheet, 2022](https://apps.des.wa.gov/contracting/04616p.HoustonRadar_06-2022.pdf)) [S].
 
@@ -91,15 +91,17 @@ flowchart LR
 8. Whether to keep Node-RED for anything beyond bench testing.
 9. Domain and brand: keep "Street Ops" only if the trademark search is clear, and register the social handles now. The QR URLs are printed on hardware, so the name and domain need to be settled before the first production labels.
 
-## Files
+## Layout
 
-| File | What's in it |
+| Path | What's in it |
 |---|---|
-| [setup-and-onboarding.md](setup-and-onboarding.md) | QR claim flow, Particle product setup, activation and billing, transfer, decommissioning, abuse cases |
-| [cloud-architecture.md](cloud-architecture.md) | Options compared, the recommended stack, data model, API changes, reliability, OTA, security, street-ops.com hostnames, DNS, TLS and email |
-| [costs-and-pricing.md](costs-and-pricing.md) | Energy budget and panel sizing, BOM, recurring costs at 100 and 1,000 devices, pricing models, break-even |
-| [compliance-and-manufacturing.md](compliance-and-manufacturing.md) | Cellular module choice, FCC/ISED, PTCRB and carriers, enclosure, UN 38.3, factory test, labels, privacy, warranty |
-| [software-sketch.md](software-sketch.md) | The business workflow from order to billing (with proposed changes), the software components for each step, backend routes, database outline, build order |
-| [schema.sql](schema.sql) | PostgreSQL schema for the whole workflow: units and manufacturing, customers and access, orders, onboarding, survey data, dashboards and embeds, billing, row-level security |
+| [docs/setup-and-onboarding.md](docs/setup-and-onboarding.md) | QR claim flow, Particle product setup, activation and billing, transfer, decommissioning, abuse cases |
+| [docs/cloud-architecture.md](docs/cloud-architecture.md) | Options compared, the recommended stack, data model, API changes, reliability, OTA, security, street-ops.com hostnames, DNS, TLS and email |
+| [docs/costs-and-pricing.md](docs/costs-and-pricing.md) | Energy budget and panel sizing, BOM, recurring costs at 100 and 1,000 devices, pricing models, break-even |
+| [docs/compliance-and-manufacturing.md](docs/compliance-and-manufacturing.md) | Cellular module choice, FCC/ISED, PTCRB and carriers, enclosure, UN 38.3, factory test, labels, privacy, warranty |
+| [docs/software-sketch.md](docs/software-sketch.md) | The business workflow from order to billing (with proposed changes), the software components for each step, backend routes, database outline, build order |
+| [db/schema.sql](db/schema.sql) | PostgreSQL schema for the whole workflow: units and manufacturing, customers and access, orders, onboarding, survey data, dashboards and embeds, billing, row-level security |
+| [db/tests/](db/tests/) | Tests for the schema, run against a real PostgreSQL server: `bash db/tests/run.sh` ([details](db/tests/README.md)) |
+| [.github/workflows/schema.yaml](.github/workflows/schema.yaml) | GitHub Actions: runs the schema tests on every push and pull request to `main` that touches `db/` |
 
 One correction to the current notes: Particle documents the BRN404X as **LTE Cat-M1 only**, with no NB-IoT ([BRN404X datasheet](https://docs.particle.io/reference/datasheets/b-series/brn404x-datasheet/)) [S].

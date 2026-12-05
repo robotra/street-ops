@@ -5,7 +5,7 @@ database behind it. It builds on the choices in [cloud-architecture.md](cloud-ar
 (PostgreSQL, the existing FastAPI code, Particle → SQS ingest, Cognito sign-in) and
 [setup-and-onboarding.md](setup-and-onboarding.md) (claim IDs, presence check, SIM timing).
 
-The database is in [schema.sql](schema.sql). It loads into PostgreSQL 17, and a smoke test
+The database is in [schema.sql](../db/schema.sql). It loads into PostgreSQL 17, and a smoke test
 walked one unit through the proposed workflow below. The test checked that a re-sent event is ignored,
 that a unit can't have two open deployments, that one organization can't read or write
 another's rows, and that a unit in its included first year isn't billed.
@@ -343,7 +343,7 @@ to before they owned the unit.
 
 ## Database
 
-The full definitions are in [schema.sql](schema.sql). In outline:
+The full definitions are in [schema.sql](../db/schema.sql). In outline:
 
 ```
 units ──< unit_events            hardware life: registered → assembled → tested → labeled →

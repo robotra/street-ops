@@ -31,7 +31,7 @@ An optional argument tests a different schema file: `bash run.sh path/to/other.s
 
 ```sh
 docker run -d --name schema-test-pg -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
-PGHOST=localhost PGUSER=postgres bash productization/tests/run.sh
+PGHOST=localhost PGUSER=postgres bash db/tests/run.sh
 docker rm -f schema-test-pg
 ```
 
@@ -45,14 +45,14 @@ Run the script inside a second `postgres:17` container, which has `psql` and `ba
 docker network create schema-test
 docker run -d --name schema-test-pg --network schema-test -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
 MSYS_NO_PATHCONV=1 docker run --rm --network schema-test \
-  -v "$(cygpath -w "$PWD/productization"):/p:ro" \
+  -v "$(cygpath -w "$PWD/db"):/p:ro" \
   -e PGHOST=schema-test-pg -e PGUSER=postgres \
   postgres:17 bash /p/tests/run.sh
 docker rm -f schema-test-pg
 docker network rm schema-test
 ```
 
-On Linux or macOS, drop `MSYS_NO_PATHCONV=1` and use `"$PWD/productization"` in place of the `cygpath` call.
+On Linux or macOS, drop `MSYS_NO_PATHCONV=1` and use `"$PWD/db"` in place of the `cygpath` call.
 
 ### GitHub Actions
 
@@ -76,7 +76,7 @@ A job with a `postgres:17` service container. The Ubuntu runner already has a `p
         env:
           PGHOST: localhost
           PGUSER: postgres
-        run: bash productization/tests/run.sh
+        run: bash db/tests/run.sh
 ```
 
 ## Adding tests

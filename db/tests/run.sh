@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for productization/schema.sql. See README.md in this folder.
+# Tests for db/schema.sql. See README.md in this folder.
 #
 # Usage:  bash run.sh [path/to/schema.sql]        (default: ../schema.sql)
 #

@@ -1,6 +1,6 @@
-# Runs the PostgreSQL schema tests (tests/) against a postgres:17 service on every
+# Runs the PostgreSQL schema tests (db/tests/) against a postgres:17 service on every
 # push and pull request to main that touches the schema or its tests.
-# Locally: tests/README.md.
+# Locally: db/tests/README.md.
 
 name: Schema tests
 
@@ -9,15 +9,13 @@ on:
     branches:
       - main
     paths:
-      - 'schema.sql'
-      - 'tests/**'
+      - 'db/**'
       - '.github/workflows/schema.yaml'
   pull_request:
     branches:
       - main
     paths:
-      - 'schema.sql'
-      - 'tests/**'
+      - 'db/**'
       - '.github/workflows/schema.yaml'
   workflow_dispatch:        # allows a manual run from the Actions tab
 
@@ -62,4 +60,4 @@ jobs:
           psql --version
 
       - name: Schema tests
-        run: bash tests/run.sh
+        run: bash db/tests/run.sh
