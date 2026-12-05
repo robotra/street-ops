@@ -114,7 +114,7 @@ Proposed policy [A]: raw events 90 days in Postgres, then gzip JSON lines in S3 
 
 ## 9. Firmware OTA
 
-Set `PRODUCT_VERSION`, upload the product firmware, release it to the `beta` device group, then to everyone ([products](https://docs.particle.io/getting-started/products/introduction-to-products/)) [S]. OTA doesn't use data operations ([pricing FAQ](https://www.particle.io/pricing/)) [S], but it does use battery and airtime: hold updates while the battery is below 40 % [A, choice], and keep the existing `firmwareUpdateMaxTime` handling. Device OS upgrades go out with product firmware, after testing on bench units.
+Set `PRODUCT_VERSION`, upload the product firmware, release it to the `beta` device group, then to everyone ([products](https://docs.particle.io/getting-started/products/introduction-to-products/)) [S]. OTA doesn't use data operations ([pricing FAQ](https://www.particle.io/pricing/)) [S], but it does use battery and airtime: the firmware holds updates only while the battery is below 15 % (on again at 20 %, or after 24 h), and waits up to 10 minutes awake for a download in low mode; see [docs/ota.md](https://github.com/robotra/OPS_Speed/blob/main/docs/ota.md). Device OS upgrades go out with product firmware, after testing on bench units.
 
 ## 10. Security
 

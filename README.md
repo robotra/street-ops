@@ -1,5 +1,7 @@
 # Street Ops productization plan
 
+> This project grew out of the [OPS_Speed](https://github.com/robotra/OPS_Speed) prototype (firmware, API, Node-RED dashboard) and moved to its own repository on 2026-12-05, with its history. The prototype stays in OPS_Speed; this repository holds the product plan, the PostgreSQL schema sketch and its tests (`tests/`, run in CI by `.github/workflows/schema.yaml`).
+
 A plan for turning the OPS_Speed prototype into **Street Ops** (working name; home: `street-ops.com`): a solar-powered radar unit with built-in cellular. A customer mounts it on a pole, scans a QR code, and sees speed-survey data in a web app.
 
 Facts were checked on **2026-12-04**. Labels used in all files:

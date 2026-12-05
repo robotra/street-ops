@@ -1,0 +1,65 @@
+# Runs the PostgreSQL schema tests (tests/) against a postgres:17 service on every
+# push and pull request to main that touches the schema or its tests.
+# Locally: tests/README.md.
+
+name: Schema tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'schema.sql'
+      - 'tests/**'
+      - '.github/workflows/schema.yaml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'schema.sql'
+      - 'tests/**'
+      - '.github/workflows/schema.yaml'
+  workflow_dispatch:        # allows a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust    # throwaway server, reachable only from this job
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # The runner image normally has psql already; install it only if it's missing.
+      - name: psql client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q --no-install-recommends postgresql-client
+          fi
+          psql --version
+
+      - name: Schema tests
+        run: bash tests/run.sh

@@ -92,7 +92,7 @@ flowchart LR
     API <-- subscriptions, webhooks --> ST
 ```
 
-One backend codebase (FastAPI, grown from today's [`api/`](../api/)) serves every web surface,
+One backend codebase (FastAPI, grown from today's [`api/`](https://github.com/robotra/OPS_Speed/tree/main/api)) serves every web surface,
 with separate routers and auth for each. Two extra processes run from the same code: the
 **ingest worker** and the **scheduled jobs**. Keeping it one codebase and one database is the
 simplest thing that works for the first few hundred units.
